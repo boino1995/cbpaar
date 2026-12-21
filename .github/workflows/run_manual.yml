@@ -1,0 +1,31 @@
+name: Fetch CBS Events (Manual)
+
+on:
+  workflow_dispatch: # Enables manual "Run workflow" button
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run script
+        env:
+          PPLUS_COOKIE: ${{ secrets.PPLUS_COOKIE }}
+        run: python fetch_events.py
+
+      - name: Upload events.json as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cbs-events
+          path: events.json
+          retention-days: 7
